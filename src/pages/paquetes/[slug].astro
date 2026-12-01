@@ -94,6 +94,34 @@ const touristTrip = {
             )
           }
 
+          {
+            Array.isArray(pkg.story) && pkg.story.length > 0 && (
+              <section
+                class="rounded-card-lg bg-cream px-5 py-7 md:px-8 md:py-9"
+                aria-labelledby="huella-titulo"
+              >
+                <h2 id="huella-titulo" class={sectionTitle}>
+                  La huella galesa del recorrido
+                </h2>
+                <p class="mt-3 max-w-2xl text-lg text-muted">
+                  Cada parada en Gales y en Liverpool está elegida por su vínculo con la colonia del Chubut.
+                </p>
+                <ol class="mt-7 space-y-6 border-l-2 border-lilac pl-6">
+                  {pkg.story.map((stop) => (
+                    <li class="relative">
+                      <span
+                        class="absolute top-1.5 -left-[1.95rem] size-3.5 rounded-full border-2 border-white bg-violet"
+                        aria-hidden="true"
+                      />
+                      <h3 class="font-display text-xl font-bold text-violet-dark">{stop.place}</h3>
+                      <p class="mt-1.5">{stop.text}</p>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            )
+          }
+
           <PackageDepartures departures={pkg.departures} />
           <PackageItinerary itinerary={pkg.itinerary} />
           <PackageServices included={pkg.included} excluded={pkg.excluded} />

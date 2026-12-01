@@ -17,6 +17,10 @@ const facts = datesPending
   ? [{ label: 'Fechas', value: 'Consultá disponibilidad' }, ...modality]
   : [
       !isPending(pkg.departureDate) && { label: 'Fecha de salida', value: pkg.departureDate },
+      isPending(pkg.departureDate) && {
+        label: 'Fechas',
+        value: pkg.status === 'proximamente' ? 'En preparación' : 'Consultá disponibilidad',
+      },
       !isPending(pkg.duration) && { label: 'Duración', value: pkg.duration },
       ...modality,
     ].filter(Boolean);

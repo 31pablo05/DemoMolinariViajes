@@ -1,0 +1,82 @@
+---
+// Gancho local: el viaje a Gales pensado para la comunidad galesa del Chubut.
+// Para sacarlo de la home, quitá <MimosaFeature /> de src/pages/index.astro.
+import { Anchor } from '@lucide/astro';
+import Button from '../ui/Button.astro';
+import Container from '../ui/Container.astro';
+import SectionHeading from '../ui/SectionHeading.astro';
+import { getPackageBySlug } from '../../data/packages.js';
+import { getInterestWhatsAppLink } from '../../lib/whatsapp.js';
+
+const pkg = getPackageBySlug('tras-la-huella-de-la-mimosa');
+
+const stops = [
+  { place: 'Liverpool', detail: 'El puerto de donde zarpó la Mimosa' },
+  { place: 'Bala', detail: 'El pueblo de Michael D. Jones' },
+  { place: 'Caernarfon', detail: 'La ciudad natal de Lewis Jones' },
+  { place: 'Península de Llŷn', detail: 'Las tierras que nombran a Puerto Madryn' },
+  { place: 'Aberystwyth', detail: 'El archivo de la colonia del Chubut' },
+  { place: 'Aberdare y Mountain Ash', detail: 'Los pueblos de los primeros colonos' },
+];
+---
+
+{
+  pkg && (
+    <section class="overflow-hidden bg-cream py-18 lg:py-28" aria-labelledby="mimosa-titulo">
+      <Container>
+        <div class="grid items-center gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16 xl:gap-20">
+          <div>
+            <SectionHeading
+              id="mimosa-titulo"
+              eyebrow="Un viaje para la comunidad galesa del Chubut"
+              title={pkg.title}
+              subtitle="Escocia, Inglaterra y Gales en 18 días. No es un recorrido de castillos: es un viaje de regreso a los lugares de donde salieron los primeros colonos."
+            />
+            <p class="mt-6 inline-flex items-center gap-2 rounded-pill bg-white px-4 py-2 text-base font-semibold text-violet-dark shadow-[0_8px_24px_-12px_color-mix(in_srgb,var(--color-violet-dark)_30%,transparent)]">
+              <span class="size-2.5 rounded-full bg-accent" aria-hidden="true" />
+              Recorrido en preparación · fechas y valor a confirmar
+            </p>
+            <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+              <Button href={`/paquetes/${pkg.slug}`} size="large" class="w-full sm:w-auto">
+                Ver el recorrido
+              </Button>
+              <Button
+                href={getInterestWhatsAppLink(pkg.title)}
+                variant="whatsapp"
+                size="large"
+                class="w-full sm:w-auto"
+              >
+                Quiero que me avisen
+              </Button>
+            </div>
+          </div>
+
+          <div class="relative rounded-card-lg bg-white px-7 pt-20 pb-7 shadow-[0_32px_64px_-32px_color-mix(in_srgb,var(--color-violet-dark)_35%,transparent)] md:px-9 md:pt-24 md:pb-9">
+            <p
+              class="pointer-events-none absolute top-3 right-5 font-display text-[5rem] leading-none font-extrabold tracking-[-0.04em] text-lilac/25 select-none md:top-2 md:text-[6.5rem]"
+              aria-hidden="true"
+            >
+              1865
+            </p>
+            <div class="relative flex items-center gap-3 text-violet">
+              <Anchor size={26} aria-hidden="true" class="shrink-0" />
+              <p class="font-display text-lg font-bold text-violet-dark">La huella galesa del recorrido</p>
+            </div>
+            <ol class="relative mt-7 space-y-5 border-l-2 border-lilac/60 pl-6">
+              {stops.map((stop) => (
+                <li class="relative">
+                  <span
+                    class="absolute top-1.5 -left-[1.95rem] size-3.5 rounded-full border-2 border-white bg-violet"
+                    aria-hidden="true"
+                  />
+                  <p class="font-display text-lg leading-tight font-bold text-violet-dark">{stop.place}</p>
+                  <p class="mt-0.5 text-base text-muted">{stop.detail}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </Container>
+    </section>
+  )
+}

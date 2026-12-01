@@ -225,86 +225,26 @@
 
 @layer components {
   /*
-   * Mobile: un velo corto arriba para el header. Abajo, el violeta queda
-   * denso detrás del texto (el lila del título necesita ~90 % para AA)
-   * y se apaga antes de la mitad de la pantalla.
+   * HERO
+   * El escenario copia la proporción de las placas (9:16 en celulares, 16:9 en desktop)
+   * y nunca supera el alto visible debajo del header. Si la pantalla no coincide justo
+   * con esa proporción, la placa se ve completa (contain) sobre un relleno desenfocado.
    */
-  .hero-scrim {
-    background:
-      linear-gradient(
-        to bottom,
-        color-mix(in srgb, var(--color-violet-dark) 42%, transparent) 0%,
-        transparent 18%
-      ),
-      linear-gradient(
-        to top,
-        color-mix(in srgb, var(--color-violet-dark) 94%, transparent) 0%,
-        color-mix(in srgb, var(--color-violet-dark) 90%, transparent) 47%,
-        transparent 49.5%
-      );
-  }
-
-  .hero-copy::before {
-    content: none;
+  .hero-stage {
+    aspect-ratio: 9 / 16;
+    /* 7.375rem = header + barra de anuncios; 4rem = barra de controles de mobile. */
+    max-height: calc(100svh - 7.375rem - 4rem);
   }
 
   @media (min-width: 64rem) {
-    .hero-copy::before {
-      content: none;
+    .hero-stage {
+      aspect-ratio: 16 / 9;
+      max-height: calc(100svh - 7.375rem);
+      min-height: 560px;
     }
   }
 
-  /*
-   * Desktop: el violeta se mantiene denso hasta el borde del bloque de texto y recién
-   * ahí se desvanece. Con esa opacidad el texto blanco y el lila pasan AA aunque la
-   * foto de atrás sea blanca.
-   */
-  @media (min-width: 64rem) {
-    .hero-scrim {
-      --hero-text-end: calc(max(0px, (100% - var(--container-page)) / 2) + 2rem + 34rem);
-      background:
-        linear-gradient(
-          to top,
-          color-mix(in srgb, var(--color-violet-dark) 40%, transparent) 0%,
-          transparent 30%
-        ),
-        linear-gradient(
-          90deg,
-          color-mix(in srgb, var(--color-violet-dark) 90%, transparent) 0%,
-          color-mix(in srgb, var(--color-violet-dark) 82%, transparent) var(--hero-text-end),
-          transparent calc(var(--hero-text-end) + 12%)
-        );
-    }
-  }
-
-  @media (min-width: 80rem) {
-    .hero-scrim {
-      --hero-text-end: calc(max(0px, (100% - var(--container-page)) / 2) + 2rem + 37.5rem);
-    }
-  }
-
-  /*
-   * Diapositivas de marca: el globo está centrado, justo al lado del texto.
-   * El degradado izquierdo se mantiene denso sobre el bloque de texto y se
-   * apaga en el borde, para que el logo quede visible.
-   */
-  @media (min-width: 64rem) {
-    [data-hero] .hero-slide.is-active[data-brand] ~ .hero-scrim {
-      background:
-        linear-gradient(
-          to top,
-          color-mix(in srgb, var(--color-violet-dark) 40%, transparent) 0%,
-          transparent 30%
-        ),
-        linear-gradient(
-          90deg,
-          color-mix(in srgb, var(--color-violet-dark) 78%, transparent) 0%,
-          color-mix(in srgb, var(--color-violet-dark) 68%, transparent) var(--hero-text-end),
-          transparent calc(var(--hero-text-end) + 6%)
-        );
-    }
-  }
-
+  /* Placas: fundido cruzado. */
   .hero-slide {
     opacity: 0;
     z-index: 0;
@@ -321,33 +261,26 @@
     z-index: 2;
   }
 
-  [data-hero][data-ready] .hero-slide.is-active img {
-    animation: hero-zoom var(--hero-slide-duration, 5s) linear both;
+  .hero-promo-fill {
+    filter: blur(28px) brightness(0.72);
+    scale: 1.12;
   }
 
-  @media (max-width: 63.999rem) {
-    [data-hero] .hero-slide:not([data-brand]) img {
-      object-position: var(--hero-focus, center top);
-      transform-origin: var(--hero-focus, center top);
-    }
+  /* Barra de progreso de la placa actual: su fin dispara el avance automático. */
+  [data-hero][data-ready] .hero-progress-fill.is-running {
+    animation: hero-progress var(--hero-slide-duration, 7s) linear both;
   }
 
-  [data-hero][data-ready][data-paused] .hero-slide.is-active img {
-    animation-play-state: paused;
+  [data-hero][data-paused] .hero-progress-fill {
+    animation-play-state: paused !important;
   }
 
-  @media (hover: hover) and (pointer: fine) {
-    [data-hero][data-ready]:hover .hero-slide.is-active img {
-      animation-play-state: paused;
-    }
-  }
-
-  @keyframes hero-zoom {
+  @keyframes hero-progress {
     from {
-      scale: 1.08;
+      scale: 0 1;
     }
     to {
-      scale: 1;
+      scale: 1 1;
     }
   }
 

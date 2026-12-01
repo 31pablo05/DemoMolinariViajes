@@ -26,6 +26,11 @@ const facts = datesPending
         icon: Calendar,
         wide: Array.isArray(pkg.departures) && pkg.departures.length > 1,
       },
+      isPending(pkg.departureDate) && {
+        label: 'Fechas',
+        value: pkg.status === 'proximamente' ? 'En preparación' : 'Consultá disponibilidad',
+        icon: CalendarSearch,
+      },
       !isPending(pkg.duration) && { label: 'Duración', value: pkg.duration, icon: Clock },
       ...modality,
       { label: 'Destinos', value: String(destinationCount), icon: MapPin },

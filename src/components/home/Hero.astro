@@ -1,205 +1,224 @@
 ---
 import { getImage } from 'astro:assets';
-import { HeartHandshake, MapPin, Users } from '@lucide/astro';
-import roma from '../../assets/images/hero/hero-roma.jpg';
-import romaMobile from '../../assets/images/hero/hero-roma-mobile.png';
-import japon from '../../assets/images/hero/hero-japon.jpg';
-import japonMobile from '../../assets/images/hero/hero-japon-mobile.png';
-import londres from '../../assets/images/hero/hero-londres.jpg';
-import londresMobile from '../../assets/images/hero/hero-londres-mobile.png';
-import nuevaYork from '../../assets/images/hero/hero-nueva-york.jpg';
-import nuevaYorkMobile from '../../assets/images/hero/hero-nueva-york-mobile.png';
-import praga from '../../assets/images/hero/hero-praga.jpg';
-import pragaMobile from '../../assets/images/hero/hero-praga-mobile.png';
-import budapest from '../../assets/images/hero/hero-budapest.jpg';
-import budapestMobile from '../../assets/images/hero/hero-budapest-mobile.png';
-import logoCielo from '../../assets/images/hero/hero-logo-cielo.png';
-import logoCieloMobile from '../../assets/images/hero/hero-logo-cielo-mobile.png';
-import logoTokio from '../../assets/images/hero/hero-logo-tokio.png';
-import logoTokioMobile from '../../assets/images/hero/hero-logo-tokio-mobile.png';
+import { ChevronLeft, ChevronRight, HeartHandshake, MapPin, Pause, Play, Users } from '@lucide/astro';
 import Button from '../ui/Button.astro';
 import Container from '../ui/Container.astro';
 import Eyebrow from '../ui/Eyebrow.astro';
 import { getGeneralWhatsAppLink } from '../../lib/whatsapp.js';
 
-const photoWidths = [640, 960, 1280, 1600, 1920];
-const brandWidths = [1280, 1600, 1920, 2560];
-const mobileWidths = [640, 960, 1280];
+// Placas: src/assets/images/hero/promos/desktop/<nombre>-desktop.webp (16:9)
+// y src/assets/images/hero/promos/mobile/<nombre>-mobile.webp (9:16), emparejadas por nombre.
+const desktopFiles = import.meta.glob('../../assets/images/hero/promos/desktop/*.{webp,jpg,jpeg,png}', {
+  eager: true,
+  import: 'default',
+});
+const mobileFiles = import.meta.glob('../../assets/images/hero/promos/mobile/*.{webp,jpg,jpeg,png}', {
+  eager: true,
+  import: 'default',
+});
+
+function promoImage(files, name, suffix) {
+  const match = Object.entries(files).find(([path]) =>
+    new RegExp(`/${name}-${suffix}\\.(webp|jpe?g|png)$`).test(path),
+  );
+  if (!match) throw new Error(`Hero: falta la imagen ${suffix} de "${name}".`);
+  return match[1];
+}
+
+const japon = {
+  href: '/paquetes/japon-nueva-york',
+  label: 'Ver el viaje a Japón y Nueva York, marzo 2027',
+};
+const europa = { href: '/paquetes/europa-central', label: 'Ver el viaje a Europa, septiembre 2027' };
+
+// El orden de este array es el orden del carrusel (por fecha de salida: primero Japón, después Europa).
+// Para sumar, sacar o reordenar placas, solo se toca acá.
+const promos = [
+  {
+    name: 'japon-nueva-york-2027',
+    ...japon,
+    alt: 'Japón más Nueva York: salida grupal acompañada en marzo de 2027. Dos mundos, un viaje extraordinario.',
+  },
+  {
+    name: 'japon-dos-destinos',
+    ...japon,
+    alt: 'Japón y Nueva York: dos destinos que parecen no tener nada en común, hasta que los vivís en un mismo viaje.',
+  },
+  {
+    name: 'japon-marzo-itinerario',
+    ...japon,
+    alt: 'Japón más Nueva York, marzo 2027. Solicitá el itinerario completo.',
+  },
+  {
+    name: 'japon-darumas',
+    ...japon,
+    alt: 'El recorrido está pensado, vos dedicate a disfrutarlo. Muñecos Daruma de Japón.',
+  },
+  {
+    name: 'japon-asistencia',
+    ...japon,
+    alt: 'Japón y Nueva York: asistencia al viajero Coris, hoteles cuatro estrellas y acompañamiento personal de Héctor y Mónica.',
+  },
+  {
+    name: 'europa-2027',
+    ...europa,
+    alt: 'Europa 2027: viaje grupal acompañado en septiembre de 2027 por Viena, Berlín, Budapest, Praga, Salzburgo e Italia.',
+  },
+  {
+    name: 'europa-ciudades',
+    ...europa,
+    alt: 'Europa: una experiencia, distintas ciudades, infinitas historias. Fotos de Madrid, la Fontana di Trevi, Venecia y la Puerta de Brandeburgo.',
+  },
+  {
+    name: 'europa-beneficios',
+    ...europa,
+    alt: 'Europa: cada detalle importa. Desayuno y menú, asistencia al viajero Coris, hoteles cuatro estrellas y acompañamiento personal de Héctor y Mónica.',
+  },
+];
 
 function optimized(src, widths) {
   return getImage({ src, widths, sizes: '100vw', format: 'webp' });
 }
 
-const definitions = [
-  {
-    desktop: logoCielo,
-    mobile: logoCieloMobile,
-    desktopWidths: brandWidths,
-    alt: 'Logo de Molinari Viajes sobre un cielo con nubes',
-    brand: true,
-    focusMobile: 'center 30%',
-  },
-  {
-    desktop: roma,
-    mobile: romaMobile,
-    alt: 'El Coliseo de Roma iluminado por el sol de la tarde, bajo un cielo despejado.',
-    focus: 'lg:object-[center_62%]',
-    focusMobile: 'center top',
-  },
-  {
-    desktop: japon,
-    mobile: japonMobile,
-    alt: 'El monte Fuji nevado detrás de una pagoda roja, rodeada de árboles.',
-    focus: 'lg:object-[center_42%]',
-    focusMobile: 'center top',
-  },
-  {
-    desktop: londres,
-    mobile: londresMobile,
-    alt: 'El río Támesis en Londres al atardecer, con el Tower Bridge a la izquierda.',
-    focus: 'lg:object-[center_58%]',
-    focusMobile: 'center top',
-  },
-  {
-    desktop: logoTokio,
-    mobile: logoTokioMobile,
-    desktopWidths: brandWidths,
-    alt: 'Logo de Molinari Viajes sobre una calle de Tokio de noche',
-    brand: true,
-    focusMobile: 'center 30%',
-  },
-  {
-    desktop: nuevaYork,
-    mobile: nuevaYorkMobile,
-    alt: 'Vista aérea de Manhattan y el río Hudson al anochecer, con las luces de la ciudad encendidas.',
-    focus: 'lg:object-[center_45%]',
-    focusMobile: 'center top',
-  },
-  {
-    desktop: praga,
-    mobile: pragaMobile,
-    alt: 'Los puentes de Praga sobre el río Moldava, con los techos rojos de la ciudad.',
-    focus: 'lg:object-[center_70%]',
-    focusMobile: 'center top',
-  },
-  {
-    desktop: budapest,
-    mobile: budapestMobile,
-    alt: 'El Parlamento de Budapest iluminado de noche, a orillas del Danubio.',
-    focus: 'lg:object-[70%_78%]',
-    focusMobile: 'center top',
-  },
-];
-
 const slides = await Promise.all(
-  definitions.map(async ({ desktop, mobile, desktopWidths, ...slide }) => {
+  promos.map(async (promo) => {
     const [wide, tall] = await Promise.all([
-      optimized(desktop, desktopWidths ?? photoWidths),
-      optimized(mobile, mobileWidths),
+      optimized(promoImage(desktopFiles, promo.name, 'desktop'), [1280, 1600, 1920]),
+      optimized(promoImage(mobileFiles, promo.name, 'mobile'), [480, 720, 941]),
     ]);
-    return { ...slide, wide, tall };
+    return { ...promo, wide, tall };
   }),
 );
 
+const total = slides.length;
+
 const trust = [
-  { icon: MapPin, label: 'Oficina en Belgrano 461' },
-  { icon: Users, label: 'Salidas acompañadas desde Trelew' },
+  { icon: MapPin, label: 'Oficina en Belgrano 461, Trelew' },
+  { icon: Users, label: 'Salidas grupales acompañadas' },
   { icon: HeartHandshake, label: 'Atención personalizada' },
 ];
 
-const mobileScrim =
-  'max-lg:bg-[linear-gradient(to_top,color-mix(in_srgb,var(--color-violet-dark)_84%,transparent)_0%,color-mix(in_srgb,var(--color-violet-dark)_84%,transparent)_2%,color-mix(in_srgb,var(--color-violet-dark)_84%,transparent)_4%,color-mix(in_srgb,var(--color-violet-dark)_84%,transparent)_6%,color-mix(in_srgb,var(--color-violet-dark)_83%,transparent)_8%,color-mix(in_srgb,var(--color-violet-dark)_83%,transparent)_10%,color-mix(in_srgb,var(--color-violet-dark)_82%,transparent)_12%,color-mix(in_srgb,var(--color-violet-dark)_81%,transparent)_14%,color-mix(in_srgb,var(--color-violet-dark)_80%,transparent)_16%,color-mix(in_srgb,var(--color-violet-dark)_79%,transparent)_18%,color-mix(in_srgb,var(--color-violet-dark)_77%,transparent)_20%,color-mix(in_srgb,var(--color-violet-dark)_76%,transparent)_22%,color-mix(in_srgb,var(--color-violet-dark)_75%,transparent)_24%,color-mix(in_srgb,var(--color-violet-dark)_73%,transparent)_26%,color-mix(in_srgb,var(--color-violet-dark)_72%,transparent)_28%,color-mix(in_srgb,var(--color-violet-dark)_71%,transparent)_30%,color-mix(in_srgb,var(--color-violet-dark)_70%,transparent)_32%,color-mix(in_srgb,var(--color-violet-dark)_69%,transparent)_34%,color-mix(in_srgb,var(--color-violet-dark)_69%,transparent)_36%,color-mix(in_srgb,var(--color-violet-dark)_68%,transparent)_38%,color-mix(in_srgb,var(--color-violet-dark)_68%,transparent)_40%,color-mix(in_srgb,var(--color-violet-dark)_68%,transparent)_42%,color-mix(in_srgb,var(--color-violet-dark)_68%,transparent)_44%,color-mix(in_srgb,var(--color-violet-dark)_67%,transparent)_45%,color-mix(in_srgb,var(--color-violet-dark)_63%,transparent)_46%,color-mix(in_srgb,var(--color-violet-dark)_54%,transparent)_47%,color-mix(in_srgb,var(--color-violet-dark)_41%,transparent)_48%,color-mix(in_srgb,var(--color-violet-dark)_27%,transparent)_49%,color-mix(in_srgb,var(--color-violet-dark)_14%,transparent)_50%,color-mix(in_srgb,var(--color-violet-dark)_5%,transparent)_51%,color-mix(in_srgb,var(--color-violet-dark)_1%,transparent)_52%,transparent_53%)]';
-
-const mobileScrimShort =
-  '[@media(max-width:1023px)_and_(max-height:780px)]:bg-[linear-gradient(to_top,color-mix(in_srgb,var(--color-violet-dark)_84%,transparent)_0%,color-mix(in_srgb,var(--color-violet-dark)_84%,transparent)_2%,color-mix(in_srgb,var(--color-violet-dark)_84%,transparent)_4%,color-mix(in_srgb,var(--color-violet-dark)_84%,transparent)_6%,color-mix(in_srgb,var(--color-violet-dark)_84%,transparent)_8%,color-mix(in_srgb,var(--color-violet-dark)_83%,transparent)_10%,color-mix(in_srgb,var(--color-violet-dark)_83%,transparent)_12%,color-mix(in_srgb,var(--color-violet-dark)_83%,transparent)_14%,color-mix(in_srgb,var(--color-violet-dark)_82%,transparent)_16%,color-mix(in_srgb,var(--color-violet-dark)_81%,transparent)_18%,color-mix(in_srgb,var(--color-violet-dark)_81%,transparent)_20%,color-mix(in_srgb,var(--color-violet-dark)_80%,transparent)_22%,color-mix(in_srgb,var(--color-violet-dark)_79%,transparent)_24%,color-mix(in_srgb,var(--color-violet-dark)_78%,transparent)_26%,color-mix(in_srgb,var(--color-violet-dark)_77%,transparent)_28%,color-mix(in_srgb,var(--color-violet-dark)_76%,transparent)_30%,color-mix(in_srgb,var(--color-violet-dark)_75%,transparent)_32%,color-mix(in_srgb,var(--color-violet-dark)_74%,transparent)_34%,color-mix(in_srgb,var(--color-violet-dark)_73%,transparent)_36%,color-mix(in_srgb,var(--color-violet-dark)_72%,transparent)_38%,color-mix(in_srgb,var(--color-violet-dark)_71%,transparent)_40%,color-mix(in_srgb,var(--color-violet-dark)_71%,transparent)_42%,color-mix(in_srgb,var(--color-violet-dark)_70%,transparent)_44%,color-mix(in_srgb,var(--color-violet-dark)_69%,transparent)_46%,color-mix(in_srgb,var(--color-violet-dark)_69%,transparent)_48%,color-mix(in_srgb,var(--color-violet-dark)_69%,transparent)_50%,color-mix(in_srgb,var(--color-violet-dark)_68%,transparent)_52%,color-mix(in_srgb,var(--color-violet-dark)_68%,transparent)_54%,color-mix(in_srgb,var(--color-violet-dark)_68%,transparent)_56%,color-mix(in_srgb,var(--color-violet-dark)_68%,transparent)_58%,color-mix(in_srgb,var(--color-violet-dark)_68%,transparent)_60%,color-mix(in_srgb,var(--color-violet-dark)_68%,transparent)_61%,color-mix(in_srgb,var(--color-violet-dark)_66%,transparent)_62%,color-mix(in_srgb,var(--color-violet-dark)_63%,transparent)_63%,color-mix(in_srgb,var(--color-violet-dark)_58%,transparent)_64%,color-mix(in_srgb,var(--color-violet-dark)_51%,transparent)_65%,color-mix(in_srgb,var(--color-violet-dark)_43%,transparent)_66%,color-mix(in_srgb,var(--color-violet-dark)_34%,transparent)_67%,color-mix(in_srgb,var(--color-violet-dark)_25%,transparent)_68%,color-mix(in_srgb,var(--color-violet-dark)_17%,transparent)_69%,color-mix(in_srgb,var(--color-violet-dark)_10%,transparent)_70%,color-mix(in_srgb,var(--color-violet-dark)_5%,transparent)_71%,color-mix(in_srgb,var(--color-violet-dark)_2%,transparent)_72%,transparent_73%,transparent_74%)]!';
-
-const mobileReadability =
-  'max-lg:[text-shadow:0_0_22px_color-mix(in_srgb,var(--color-violet-dark)_38%,transparent),0_0_6px_color-mix(in_srgb,var(--color-violet-dark)_22%,transparent)]';
-const desktopScrim = 'lg:bg-[linear-gradient(to_top,color-mix(in_srgb,var(--color-violet-dark)_35%,transparent)_0%,color-mix(in_srgb,var(--color-violet-dark)_35%,transparent)_1%,color-mix(in_srgb,var(--color-violet-dark)_35%,transparent)_2%,color-mix(in_srgb,var(--color-violet-dark)_34%,transparent)_3%,color-mix(in_srgb,var(--color-violet-dark)_34%,transparent)_4%,color-mix(in_srgb,var(--color-violet-dark)_33%,transparent)_5%,color-mix(in_srgb,var(--color-violet-dark)_32%,transparent)_6%,color-mix(in_srgb,var(--color-violet-dark)_30%,transparent)_7%,color-mix(in_srgb,var(--color-violet-dark)_28%,transparent)_8%,color-mix(in_srgb,var(--color-violet-dark)_26%,transparent)_9%,color-mix(in_srgb,var(--color-violet-dark)_24%,transparent)_10%,color-mix(in_srgb,var(--color-violet-dark)_21%,transparent)_11%,color-mix(in_srgb,var(--color-violet-dark)_19%,transparent)_12%,color-mix(in_srgb,var(--color-violet-dark)_16%,transparent)_13%,color-mix(in_srgb,var(--color-violet-dark)_14%,transparent)_14%,color-mix(in_srgb,var(--color-violet-dark)_11%,transparent)_15%,color-mix(in_srgb,var(--color-violet-dark)_9%,transparent)_16%,color-mix(in_srgb,var(--color-violet-dark)_7%,transparent)_17%,color-mix(in_srgb,var(--color-violet-dark)_5%,transparent)_18%,color-mix(in_srgb,var(--color-violet-dark)_3%,transparent)_19%,color-mix(in_srgb,var(--color-violet-dark)_2%,transparent)_20%,color-mix(in_srgb,var(--color-violet-dark)_1%,transparent)_21%,color-mix(in_srgb,var(--color-violet-dark)_1%,transparent)_22%,transparent_23%,transparent_24%,transparent_25%),linear-gradient(to_right,color-mix(in_srgb,var(--color-violet-dark)_75%,transparent)_0%,color-mix(in_srgb,var(--color-violet-dark)_76%,transparent)_1%,color-mix(in_srgb,var(--color-violet-dark)_79%,transparent)_2%,color-mix(in_srgb,var(--color-violet-dark)_82%,transparent)_3%,color-mix(in_srgb,var(--color-violet-dark)_83%,transparent)_4%,color-mix(in_srgb,var(--color-violet-dark)_83%,transparent)_6%,color-mix(in_srgb,var(--color-violet-dark)_83%,transparent)_8%,color-mix(in_srgb,var(--color-violet-dark)_83%,transparent)_10%,color-mix(in_srgb,var(--color-violet-dark)_83%,transparent)_12%,color-mix(in_srgb,var(--color-violet-dark)_83%,transparent)_14%,color-mix(in_srgb,var(--color-violet-dark)_83%,transparent)_16%,color-mix(in_srgb,var(--color-violet-dark)_83%,transparent)_18%,color-mix(in_srgb,var(--color-violet-dark)_83%,transparent)_20%,color-mix(in_srgb,var(--color-violet-dark)_83%,transparent)_22%,color-mix(in_srgb,var(--color-violet-dark)_83%,transparent)_24%,color-mix(in_srgb,var(--color-violet-dark)_83%,transparent)_26%,color-mix(in_srgb,var(--color-violet-dark)_83%,transparent)_28%,color-mix(in_srgb,var(--color-violet-dark)_83%,transparent)_30%,color-mix(in_srgb,var(--color-violet-dark)_83%,transparent)_32%,color-mix(in_srgb,var(--color-violet-dark)_83%,transparent)_34%,color-mix(in_srgb,var(--color-violet-dark)_83%,transparent)_36%,color-mix(in_srgb,var(--color-violet-dark)_83%,transparent)_38%,color-mix(in_srgb,var(--color-violet-dark)_83%,transparent)_40%,color-mix(in_srgb,var(--color-violet-dark)_83%,transparent)_42%,color-mix(in_srgb,var(--color-violet-dark)_83%,transparent)_44%,color-mix(in_srgb,var(--color-violet-dark)_83%,transparent)_45%,color-mix(in_srgb,var(--color-violet-dark)_82%,transparent)_46%,color-mix(in_srgb,var(--color-violet-dark)_82%,transparent)_47%,color-mix(in_srgb,var(--color-violet-dark)_80%,transparent)_48%,color-mix(in_srgb,var(--color-violet-dark)_79%,transparent)_49%,color-mix(in_srgb,var(--color-violet-dark)_77%,transparent)_50%,color-mix(in_srgb,var(--color-violet-dark)_75%,transparent)_51%,color-mix(in_srgb,var(--color-violet-dark)_75%,transparent)_52%,color-mix(in_srgb,var(--color-violet-dark)_74%,transparent)_53%,color-mix(in_srgb,var(--color-violet-dark)_74%,transparent)_54%,color-mix(in_srgb,var(--color-violet-dark)_73%,transparent)_55%,color-mix(in_srgb,var(--color-violet-dark)_70%,transparent)_56%,color-mix(in_srgb,var(--color-violet-dark)_62%,transparent)_57%,color-mix(in_srgb,var(--color-violet-dark)_51%,transparent)_58%,color-mix(in_srgb,var(--color-violet-dark)_37%,transparent)_59%,color-mix(in_srgb,var(--color-violet-dark)_23%,transparent)_60%,color-mix(in_srgb,var(--color-violet-dark)_12%,transparent)_61%,color-mix(in_srgb,var(--color-violet-dark)_4%,transparent)_62%,color-mix(in_srgb,var(--color-violet-dark)_1%,transparent)_63%,transparent_64%)]';
-
-const desktopScrimWide = 'xl:bg-[linear-gradient(to_top,color-mix(in_srgb,var(--color-violet-dark)_35%,transparent)_0%,color-mix(in_srgb,var(--color-violet-dark)_35%,transparent)_1%,color-mix(in_srgb,var(--color-violet-dark)_35%,transparent)_2%,color-mix(in_srgb,var(--color-violet-dark)_34%,transparent)_3%,color-mix(in_srgb,var(--color-violet-dark)_34%,transparent)_4%,color-mix(in_srgb,var(--color-violet-dark)_33%,transparent)_5%,color-mix(in_srgb,var(--color-violet-dark)_32%,transparent)_6%,color-mix(in_srgb,var(--color-violet-dark)_30%,transparent)_7%,color-mix(in_srgb,var(--color-violet-dark)_28%,transparent)_8%,color-mix(in_srgb,var(--color-violet-dark)_26%,transparent)_9%,color-mix(in_srgb,var(--color-violet-dark)_24%,transparent)_10%,color-mix(in_srgb,var(--color-violet-dark)_21%,transparent)_11%,color-mix(in_srgb,var(--color-violet-dark)_19%,transparent)_12%,color-mix(in_srgb,var(--color-violet-dark)_16%,transparent)_13%,color-mix(in_srgb,var(--color-violet-dark)_14%,transparent)_14%,color-mix(in_srgb,var(--color-violet-dark)_11%,transparent)_15%,color-mix(in_srgb,var(--color-violet-dark)_9%,transparent)_16%,color-mix(in_srgb,var(--color-violet-dark)_7%,transparent)_17%,color-mix(in_srgb,var(--color-violet-dark)_5%,transparent)_18%,color-mix(in_srgb,var(--color-violet-dark)_3%,transparent)_19%,color-mix(in_srgb,var(--color-violet-dark)_2%,transparent)_20%,color-mix(in_srgb,var(--color-violet-dark)_1%,transparent)_21%,color-mix(in_srgb,var(--color-violet-dark)_1%,transparent)_22%,transparent_23%,transparent_24%,transparent_25%),linear-gradient(to_right,color-mix(in_srgb,var(--color-violet-dark)_75%,transparent)_0%,color-mix(in_srgb,var(--color-violet-dark)_76%,transparent)_1%,color-mix(in_srgb,var(--color-violet-dark)_79%,transparent)_2%,color-mix(in_srgb,var(--color-violet-dark)_82%,transparent)_3%,color-mix(in_srgb,var(--color-violet-dark)_83%,transparent)_4%,color-mix(in_srgb,var(--color-violet-dark)_83%,transparent)_6%,color-mix(in_srgb,var(--color-violet-dark)_83%,transparent)_8%,color-mix(in_srgb,var(--color-violet-dark)_83%,transparent)_10%,color-mix(in_srgb,var(--color-violet-dark)_83%,transparent)_12%,color-mix(in_srgb,var(--color-violet-dark)_83%,transparent)_14%,color-mix(in_srgb,var(--color-violet-dark)_83%,transparent)_16%,color-mix(in_srgb,var(--color-violet-dark)_83%,transparent)_18%,color-mix(in_srgb,var(--color-violet-dark)_83%,transparent)_20%,color-mix(in_srgb,var(--color-violet-dark)_83%,transparent)_22%,color-mix(in_srgb,var(--color-violet-dark)_83%,transparent)_24%,color-mix(in_srgb,var(--color-violet-dark)_83%,transparent)_26%,color-mix(in_srgb,var(--color-violet-dark)_83%,transparent)_28%,color-mix(in_srgb,var(--color-violet-dark)_83%,transparent)_30%,color-mix(in_srgb,var(--color-violet-dark)_83%,transparent)_32%,color-mix(in_srgb,var(--color-violet-dark)_83%,transparent)_34%,color-mix(in_srgb,var(--color-violet-dark)_83%,transparent)_36%,color-mix(in_srgb,var(--color-violet-dark)_83%,transparent)_38%,color-mix(in_srgb,var(--color-violet-dark)_83%,transparent)_40%,color-mix(in_srgb,var(--color-violet-dark)_83%,transparent)_42%,color-mix(in_srgb,var(--color-violet-dark)_83%,transparent)_43%,color-mix(in_srgb,var(--color-violet-dark)_81%,transparent)_44%,color-mix(in_srgb,var(--color-violet-dark)_73%,transparent)_45%,color-mix(in_srgb,var(--color-violet-dark)_57%,transparent)_46%,color-mix(in_srgb,var(--color-violet-dark)_38%,transparent)_47%,color-mix(in_srgb,var(--color-violet-dark)_22%,transparent)_48%,color-mix(in_srgb,var(--color-violet-dark)_14%,transparent)_49%,color-mix(in_srgb,var(--color-violet-dark)_12%,transparent)_50%,color-mix(in_srgb,var(--color-violet-dark)_11%,transparent)_51%,color-mix(in_srgb,var(--color-violet-dark)_9%,transparent)_52%,color-mix(in_srgb,var(--color-violet-dark)_5%,transparent)_53%,color-mix(in_srgb,var(--color-violet-dark)_3%,transparent)_54%,color-mix(in_srgb,var(--color-violet-dark)_2%,transparent)_55%,color-mix(in_srgb,var(--color-violet-dark)_2%,transparent)_56%,color-mix(in_srgb,var(--color-violet-dark)_1%,transparent)_57%,color-mix(in_srgb,var(--color-violet-dark)_1%,transparent)_58%,transparent_59%,transparent_60%)]';
-
-const desktopReadability =
-  'lg:[text-shadow:0_0_32px_color-mix(in_srgb,var(--color-violet-dark)_28%,transparent),0_0_10px_color-mix(in_srgb,var(--color-violet-dark)_14%,transparent)]';
-
+const controlButton =
+  'inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-white/15 text-white backdrop-blur-md motion-safe:transition motion-safe:duration-200 hover:bg-white/30 focus-visible:outline-white';
 ---
 
 <section
-  class="relative isolate flex h-[calc(100svh-(5.25rem+2.125rem))] flex-col overflow-hidden bg-violet-dark lg:block lg:h-[clamp(780px,92svh,1200px)] lg:min-h-0"
-  aria-labelledby="hero-titulo"
+  class="hero relative isolate flex touch-pan-y flex-col bg-violet-dark"
+  aria-roledescription="carrusel"
+  aria-label="Próximas salidas de Molinari Viajes"
   data-hero
 >
-  <div class="absolute inset-0 overflow-hidden">
+  <!-- Escenario: 9:16 en celulares y 16:9 en pantallas grandes, como las placas. -->
+  <div class="hero-stage relative w-full overflow-hidden">
     {
       slides.map((slide, i) => (
         <div
           class:list={['hero-slide absolute inset-0', i === 0 && 'is-active']}
           data-slide
-          data-brand={slide.brand ? '' : undefined}
+          role="group"
+          aria-roledescription="diapositiva"
+          aria-label={`${i + 1} de ${total}`}
           aria-hidden={i === 0 ? undefined : 'true'}
+          inert={i !== 0}
         >
-          <picture class="relative block h-full w-full">
-            <source
-              media="(min-width: 1024px)"
-              srcset={slide.wide.srcSet.attribute}
-              sizes="100vw"
-              {...(i === 0 ? { fetchpriority: 'high' } : { fetchpriority: 'low' })}
-            />
-            <img
-              src={slide.tall.src}
-              srcset={slide.tall.srcSet.attribute}
-              alt={slide.alt}
-              width={slide.tall.attributes.width}
-              height={slide.tall.attributes.height}
-              sizes="100vw"
-              class:list={[
-                'h-full w-full object-cover max-lg:[object-position:var(--hero-focus)] max-lg:[transform-origin:var(--hero-focus)]',
-                slide.brand
-                  ? 'lg:object-center max-lg:absolute max-lg:top-[-41%]! max-lg:left-1/2 max-lg:h-[141%]! max-lg:w-auto! max-lg:max-w-none max-lg:min-w-full max-lg:-translate-x-1/2'
-                  : ['max-lg:absolute max-lg:inset-0', slide.focus],
-              ]}
-              style={{ '--hero-focus': slide.focusMobile ?? 'center top' }}
-              {...(i === 0
-                ? { fetchpriority: 'high', decoding: 'async' }
-                : { loading: 'lazy', decoding: 'async', fetchpriority: 'low' })}
-            />
-          </picture>
+          <a
+            href={slide.href}
+            class="absolute inset-0 block focus-visible:outline-offset-[-6px] focus-visible:outline-white"
+          >
+            <!-- Relleno: solo se ve si la pantalla no tiene exactamente la proporción de la placa. -->
+            <picture class="absolute inset-0 block" aria-hidden="true">
+              <source media="(min-width: 1024px)" srcset={slide.wide.srcSet.attribute} sizes="100vw" />
+              <img
+                src={slide.tall.src}
+                srcset={slide.tall.srcSet.attribute}
+                sizes="100vw"
+                alt=""
+                width={slide.tall.attributes.width}
+                height={slide.tall.attributes.height}
+                loading={i === 0 ? 'eager' : 'lazy'}
+                decoding="async"
+                class="hero-promo-fill h-full w-full object-cover"
+              />
+            </picture>
+            <picture class="absolute inset-0 block">
+              <source
+                media="(min-width: 1024px)"
+                srcset={slide.wide.srcSet.attribute}
+                sizes="100vw"
+                fetchpriority={i === 0 ? 'high' : 'low'}
+              />
+              <img
+                src={slide.tall.src}
+                srcset={slide.tall.srcSet.attribute}
+                sizes="100vw"
+                alt={slide.alt}
+                width={slide.tall.attributes.width}
+                height={slide.tall.attributes.height}
+                loading={i === 0 ? 'eager' : 'lazy'}
+                fetchpriority={i === 0 ? 'high' : 'low'}
+                decoding="async"
+                class="relative h-full w-full object-contain"
+                data-promo-img
+              />
+            </picture>
+            <span class="sr-only">{slide.label}</span>
+          </a>
         </div>
       ))
     }
-    <div
-      class:list={['hero-scrim pointer-events-none absolute inset-0 z-10', mobileScrim, mobileScrimShort, desktopScrim, desktopScrimWide]}
-      aria-hidden="true"
-    ></div>
   </div>
 
+  <!-- Controles: abajo de la placa en celulares (no tapan su contenido) y en la esquina en desktop. -->
   <div
-    class="hero-copy relative z-10 mt-auto w-full lg:pointer-events-none lg:absolute lg:inset-0 lg:mt-0 lg:flex lg:items-center"
+    class="flex justify-center px-4 py-2.5 lg:absolute lg:right-6 lg:bottom-6 lg:z-20 lg:p-0 xl:right-8"
+    data-hero-controls
   >
-    <Container class="max-lg:px-5! max-lg:pb-7 lg:pt-0 lg:pb-8">
-      <div class="pointer-events-auto lg:max-w-[34rem] xl:max-w-[600px]">
-        <Eyebrow tone="light" class:list={['max-lg:text-white! max-lg:whitespace-nowrap lg:text-lilac-soft!', mobileReadability, desktopReadability]}>
-          Agencia de viajes en Trelew
-        </Eyebrow>
+    <div class="invisible flex items-center gap-2 rounded-full bg-black/25 p-1.5 backdrop-blur-md" data-hero-controls-inner>
+      <button type="button" class={controlButton} data-hero-prev aria-label="Placa anterior">
+        <ChevronLeft size={22} aria-hidden="true" />
+      </button>
+      <div class="flex w-16 flex-col items-center gap-1 text-white" aria-hidden="true">
+        <span class="font-body text-sm leading-none font-semibold tabular-nums" data-hero-counter>1 / {total}</span>
+        <span class="h-[3px] w-full overflow-hidden rounded-pill bg-white/30">
+          <span class="hero-progress-fill block h-full w-full origin-left scale-x-0 rounded-pill bg-white" data-hero-progress></span>
+        </span>
+      </div>
+      <button type="button" class={controlButton} data-hero-next aria-label="Placa siguiente">
+        <ChevronRight size={22} aria-hidden="true" />
+      </button>
+      <button type="button" class={controlButton} data-hero-toggle aria-label="Pausar presentación">
+        <span data-hero-icon-pause class="inline-flex"><Pause size={20} aria-hidden="true" /></span>
+        <span data-hero-icon-play class="inline-flex" hidden><Play size={20} aria-hidden="true" /></span>
+      </button>
+    </div>
+  </div>
+
+  <p class="sr-only" aria-live="polite" data-hero-live></p>
+</section>
+
+<!-- Presentación de la agencia: el H1 y los botones viven acá, sin tapar las placas. -->
+<section class="bg-violet-dark text-white" aria-labelledby="hero-titulo">
+  <Container class="pt-8 pb-12 lg:py-16">
+    <div class="lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-center lg:gap-16">
+      <div>
+        <Eyebrow tone="light">Agencia de viajes en Trelew</Eyebrow>
         <h1
           id="hero-titulo"
-          class:list={[
-            'mt-2 font-display text-[1.75rem] leading-[1.05] font-extrabold tracking-[-0.04em] text-white lg:mt-5 lg:text-[3.5rem] lg:tracking-[-0.02em] xl:text-[4rem]',
-            mobileReadability,
-            desktopReadability,
-          ]}
+          class="mt-3 font-display text-[2rem] leading-[1.05] font-extrabold tracking-[-0.03em] text-balance lg:mt-4 lg:text-[3.25rem]"
         >
-          Viajá con la experiencia de <span class="text-lilac-soft lg:text-lilac">Molinari Viajes</span>
+          Viajá con la experiencia de <span class="text-lilac">Molinari Viajes</span>
         </h1>
-        <p class:list={['mt-2 max-w-[34rem] text-[0.9375rem] leading-snug text-white lg:mt-5 lg:text-xl lg:leading-relaxed lg:text-white/85', mobileReadability, desktopReadability]}>
-          Desde Trelew al mundo, con salidas acompañadas y asesoramiento personalizado.
+        <p class="mt-4 max-w-[34rem] text-lg leading-relaxed text-white/85 lg:text-xl">
+          Desde Trelew al mundo, con salidas grupales acompañadas y asesoramiento personalizado en cada paso.
         </p>
-        <div class="mt-3 flex flex-col gap-2 lg:mt-7 lg:flex-row lg:flex-wrap lg:gap-3">
+      </div>
+      <div class="mt-7 lg:mt-0">
+        <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
           <Button
             href="#paquetes"
             variant="secondary"
             size="large"
-            class="w-full border-white! focus-visible:outline-white max-lg:min-h-12 lg:w-auto"
+            class="w-full border-white! focus-visible:outline-white sm:w-auto"
           >
             Ver paquetes
           </Button>
@@ -207,15 +226,15 @@ const desktopReadability =
             href={getGeneralWhatsAppLink()}
             variant="whatsapp"
             size="large"
-            class="w-full focus-visible:outline-white max-lg:min-h-12 lg:w-auto"
+            class="w-full focus-visible:outline-white sm:w-auto"
           >
             Hablar por WhatsApp
           </Button>
         </div>
-        <ul class="hidden text-[0.9375rem] leading-snug text-white/80 lg:mt-7 lg:flex lg:flex-row lg:flex-wrap lg:gap-2.5 lg:gap-x-6">
+        <ul class="mt-6 grid gap-2.5 text-[0.9375rem] leading-snug text-white/80 sm:grid-cols-2 lg:grid-cols-1">
           {
             trust.map(({ icon: Icon, label }) => (
-              <li class="flex items-center gap-2">
+              <li class="flex items-center gap-2.5">
                 <Icon size={18} aria-hidden="true" class="shrink-0 text-lilac" />
                 {label}
               </li>
@@ -223,89 +242,206 @@ const desktopReadability =
           }
         </ul>
       </div>
-    </Container>
-  </div>
+    </div>
+  </Container>
 </section>
 
 <script>
-  const SLIDE_DURATION_MS = 5000;
+  const SLIDE_DURATION_MS = 7000;
   const FADE_DURATION_MS = 1000;
+  const SWIPE_MIN_PX = 50;
 
   const hero = document.querySelector('[data-hero]');
 
   if (hero instanceof HTMLElement) {
-    const slides = [...hero.querySelectorAll('[data-slide]')];
-    const leaveTimers = new Map();
+    const slides = [...hero.querySelectorAll<HTMLElement>('[data-slide]')];
+    const controls = hero.querySelector<HTMLElement>('[data-hero-controls-inner]');
+    const prevButton = hero.querySelector<HTMLButtonElement>('[data-hero-prev]');
+    const nextButton = hero.querySelector<HTMLButtonElement>('[data-hero-next]');
+    const toggleButton = hero.querySelector<HTMLButtonElement>('[data-hero-toggle]');
+    const iconPause = hero.querySelector<HTMLElement>('[data-hero-icon-pause]');
+    const iconPlay = hero.querySelector<HTMLElement>('[data-hero-icon-play]');
+    const counter = hero.querySelector<HTMLElement>('[data-hero-counter]');
+    const progress = hero.querySelector<HTMLElement>('[data-hero-progress]');
+    const live = hero.querySelector<HTMLElement>('[data-hero-live]');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const leaveTimers = new Map<HTMLElement, number>();
+
     let index = 0;
+    let userPaused = false;
+    let hovering = false;
+    let focusInside = false;
     let holding = false;
+    let pending: number | null = null;
 
     hero.style.setProperty('--hero-slide-duration', `${SLIDE_DURATION_MS}ms`);
     hero.style.setProperty('--hero-fade-duration', `${FADE_DURATION_MS}ms`);
-    hero.toggleAttribute('data-ready', true);
 
     function updatePaused() {
-      hero.toggleAttribute('data-paused', holding || document.hidden);
+      const paused = userPaused || hovering || focusInside || holding || document.hidden;
+      hero.toggleAttribute('data-paused', paused);
     }
 
-    function releaseHold() {
-      if (!holding) return;
-      holding = false;
-      updatePaused();
+    function updateToggle() {
+      if (!toggleButton) return;
+      toggleButton.setAttribute('aria-label', userPaused ? 'Reanudar presentación' : 'Pausar presentación');
+      iconPause?.toggleAttribute('hidden', userPaused);
+      iconPlay?.toggleAttribute('hidden', !userPaused);
     }
 
-    function show(next) {
+    function restartProgress() {
+      if (!progress) return;
+      progress.classList.remove('is-running');
+      void progress.offsetWidth;
+      progress.classList.add('is-running');
+    }
+
+    function show(next: number, announce = false) {
+      next = (next + slides.length) % slides.length;
       if (next === index) return;
-      const current = slides[index];
-      const target = slides[next];
-      const targetImg = target.querySelector('img');
 
-      if (targetImg instanceof HTMLImageElement && !targetImg.complete) {
-        targetImg.addEventListener('load', () => show(next), { once: true });
+      const target = slides[next];
+      const targetImg = target.querySelector<HTMLImageElement>('[data-promo-img]');
+
+      // Si la placa todavía no cargó, se espera para no mostrar un fondo vacío.
+      if (targetImg && !targetImg.complete) {
+        targetImg.loading = 'eager';
+        pending = next;
+        targetImg.addEventListener(
+          'load',
+          () => {
+            if (pending === next) {
+              pending = null;
+              show(next, announce);
+            }
+          },
+          { once: true },
+        );
         return;
       }
 
-      const currentImg = current.querySelector('img');
-      if (currentImg instanceof HTMLImageElement) {
-        currentImg.style.scale = getComputedStyle(currentImg).scale;
-      }
+      const current = slides[index];
       current.classList.remove('is-active');
       current.classList.add('is-leaving');
       current.setAttribute('aria-hidden', 'true');
+      current.inert = true;
       window.clearTimeout(leaveTimers.get(current));
       leaveTimers.set(
         current,
-        window.setTimeout(() => {
-          current.classList.remove('is-leaving');
-          currentImg?.style.removeProperty('scale');
-        }, FADE_DURATION_MS + 100),
+        window.setTimeout(() => current.classList.remove('is-leaving'), FADE_DURATION_MS + 100),
       );
 
       window.clearTimeout(leaveTimers.get(target));
       target.classList.remove('is-leaving');
-      targetImg?.style.removeProperty('scale');
       target.classList.add('is-active');
       target.removeAttribute('aria-hidden');
+      target.inert = false;
 
       index = next;
+      if (counter) counter.textContent = `${index + 1} / ${slides.length}`;
+      restartProgress();
+
+      if (announce && live) {
+        const alt = target.querySelector<HTMLImageElement>('[data-promo-img]')?.alt ?? '';
+        live.textContent = `Placa ${index + 1} de ${slides.length}: ${alt}`;
+      }
     }
 
-    hero.addEventListener('animationend', (event) => {
-      if (event.animationName !== 'hero-zoom') return;
-      const img = event.target;
-      if (!(img instanceof HTMLImageElement)) return;
-      if (img.closest('[data-slide]') !== slides[index]) return;
-      show((index + 1) % slides.length);
+    // Avance automático: cuando la barra de progreso termina de llenarse.
+    progress?.addEventListener('animationend', (event) => {
+      if (event.animationName !== 'hero-progress') return;
+      show(index + 1);
     });
+
+    prevButton?.addEventListener('click', () => show(index - 1, true));
+    nextButton?.addEventListener('click', () => show(index + 1, true));
+
+    toggleButton?.addEventListener('click', () => {
+      userPaused = !userPaused;
+      updateToggle();
+      updatePaused();
+    });
+
+    hero.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        show(index - 1, true);
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        show(index + 1, true);
+      }
+    });
+
+    hero.addEventListener('mouseenter', () => {
+      hovering = true;
+      updatePaused();
+    });
+    hero.addEventListener('mouseleave', () => {
+      hovering = false;
+      updatePaused();
+    });
+    hero.addEventListener('focusin', () => {
+      focusInside = true;
+      updatePaused();
+    });
+    hero.addEventListener('focusout', (event) => {
+      if (event.relatedTarget instanceof Node && hero.contains(event.relatedTarget)) return;
+      focusInside = false;
+      updatePaused();
+    });
+
+    // Táctil: mantener el dedo pausa; deslizar cambia de placa.
+    let startX = 0;
+    let startY = 0;
+    let swiped = false;
 
     hero.addEventListener('pointerdown', (event) => {
       if (event.pointerType === 'mouse') return;
+      startX = event.clientX;
+      startY = event.clientY;
+      swiped = false;
       holding = true;
       updatePaused();
     });
+
+    function releaseHold(event: PointerEvent) {
+      if (!holding) return;
+      holding = false;
+      const dx = event.clientX - startX;
+      const dy = event.clientY - startY;
+      if (event.type === 'pointerup' && Math.abs(dx) > SWIPE_MIN_PX && Math.abs(dx) > Math.abs(dy)) {
+        swiped = true;
+        show(dx < 0 ? index + 1 : index - 1, true);
+      }
+      updatePaused();
+    }
+
     window.addEventListener('pointerup', releaseHold);
     window.addEventListener('pointercancel', releaseHold);
 
+    // Un deslizamiento no tiene que abrir el link de la placa.
+    hero.addEventListener(
+      'click',
+      (event) => {
+        if (!swiped) return;
+        swiped = false;
+        event.preventDefault();
+        event.stopPropagation();
+      },
+      true,
+    );
+
     document.addEventListener('visibilitychange', updatePaused);
+
+    controls?.classList.remove('invisible');
+    // Con movimiento reducido no hay avance automático: quedan solo las flechas.
+    if (reducedMotion.matches) {
+      toggleButton?.setAttribute('hidden', '');
+      progress?.parentElement?.setAttribute('hidden', '');
+    }
+    updateToggle();
     updatePaused();
+    hero.toggleAttribute('data-ready', true);
+    restartProgress();
   }
 </script>

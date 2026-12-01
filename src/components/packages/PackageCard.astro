@@ -10,14 +10,18 @@ const vertical = variant === 'vertical';
 const flyer = variant === 'flyer';
 const href = `/paquetes/${pkg.slug}`;
 const whatsappHref = getPackageWhatsAppLink(pkg.title);
-const isComing = pkg.status === 'proximamente';
+const hasPage = pkg.slug !== 'proximamente';
+const inPreparation = pkg.status === 'proximamente' && hasPage;
+const isComing = pkg.status === 'proximamente' && !hasPage;
 const isLastSpots = pkg.status === 'ultimos-lugares';
 const isPending = (value) => !value || value === 'A confirmar';
 const hasDate = !isPending(pkg.departureDate);
 const hasDuration = !isPending(pkg.duration);
 const dateText = hasDate
   ? [pkg.departureDate, hasDuration && pkg.duration].filter(Boolean).join(' · ')
-  : 'Consultá próximas fechas';
+  : inPreparation
+    ? 'Fechas y valor a confirmar'
+    : 'Consultá próximas fechas';
 
 // El violeta se mantiene denso donde va el texto (hasta el 45 %) y se apaga al 55 %:
 // así el blanco y el lila suave pasan AA aunque la foto sea clara.
@@ -117,6 +121,7 @@ const buttonArrow = 'motion-safe:group-hover/card:[&_.lucide-arrow-right]:transl
       )
     }
     {isLastSpots && <Badge class="bg-lilac! text-violet-dark!">Últimos lugares</Badge>}
+    {inPreparation && <Badge class="bg-white! text-violet-dark! shadow-rest">En preparación</Badge>}
   </div>
 
   <div class:list={['flex flex-1 flex-col', vertical || flyer ? 'p-4 sm:p-5' : 'p-5 sm:p-6']}>
@@ -156,7 +161,7 @@ const buttonArrow = 'motion-safe:group-hover/card:[&_.lucide-arrow-right]:transl
         ) : (
           <>
             <Button href={href} class:list={['relative z-10 flex-1', buttonArrow]}>
-              Ver el viaje
+              {inPreparation ? 'Ver el recorrido' : 'Ver el viaje'}
             </Button>
             <Button
               href={whatsappHref}
