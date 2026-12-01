@@ -272,6 +272,31 @@
     z-index: 2;
   }
 
+  /* Fila deslizable sin barra de scroll visible (se sigue pudiendo deslizar y usar con teclado). */
+  .hide-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .hide-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Puntos de "Próximas salidas" en celulares. */
+  .packages-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--color-violet) 25%, transparent);
+    transition:
+      width 0.25s ease,
+      background-color 0.25s ease;
+  }
+
+  .packages-dot.is-active {
+    width: 1.5rem;
+    background: var(--color-violet);
+  }
+
   /*
    * Relleno desenfocado de los costados: se funde hacia el violeta del sitio,
    * así las franjas se ven como un marco y no como una imagen borrosa.

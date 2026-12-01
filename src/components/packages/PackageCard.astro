@@ -23,6 +23,14 @@ const dateText = hasDate
     ? 'Fechas y valor a confirmar'
     : 'Consultá próximas fechas';
 
+// Tarjeta "flyer" (home): una línea corta y legible debajo del flyer.
+// Cada parte (mes, duración) no se corta a la mitad: si no entra, baja entera al renglón de abajo.
+const flyerDate = pkg.departureSummary
+  ? [pkg.departureSummary, hasDuration && pkg.duration].filter(Boolean)
+  : hasDate
+    ? [pkg.departureDate, hasDuration && pkg.duration].filter(Boolean)
+    : [dateText];
+
 // El violeta se mantiene denso donde va el texto (hasta el 45 %) y se apaga al 55 %:
 // así el blanco y el lila suave pasan AA aunque la foto sea clara.
 const photoScrim =
@@ -152,7 +160,35 @@ const buttonArrow = 'motion-safe:group-hover/card:[&_.lucide-arrow-right]:transl
       )
     }
 
-    <div class:list={['flex gap-3', vertical || flyer ? '' : 'mt-auto pt-6']}>
+    {
+      flyer && (
+        <div class="mb-4 px-1">
+          <h3 class="font-display text-[1.375rem] leading-tight font-bold text-violet-dark">{pkg.title}</h3>
+          <p class="mt-1.5 flex items-center gap-2 text-base text-violet-dark">
+            <Calendar size={18} aria-hidden="true" class="shrink-0 text-violet-mid" />
+            {hasDate && <span class="sr-only">Salida:</span>}
+            <span>
+              {flyerDate.map((part, i) => (
+                <>
+                  {i > 0 && ' · '}
+                  <span class="whitespace-nowrap">{part}</span>
+                </>
+              ))}
+            </span>
+          </p>
+          {
+            pkg.accompanied && (
+              <p class="mt-1 flex items-center gap-2 text-base text-muted">
+                <Users size={18} aria-hidden="true" class="shrink-0 text-violet-mid" />
+                Salida grupal acompañada
+              </p>
+            )
+          }
+        </div>
+      )
+    }
+
+    <div class:list={['flex gap-3', vertical ? '' : flyer ? 'mt-auto' : 'mt-auto pt-6']}>
       {
         isComing ? (
           <Button href={whatsappHref} variant="whatsapp-outline" class="relative z-10 w-full">

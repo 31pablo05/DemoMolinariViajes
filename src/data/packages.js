@@ -209,6 +209,8 @@ const packages = [
     gallery: [],
     destinations: ['Cartagena de Indias'],
     departureDate: '22/01, 26/01 y 05/02/2027',
+    // Texto corto para la tarjeta de la home (la fecha exacta la pasa la agencia).
+    departureSummary: 'Enero y febrero 2027',
     duration: '7 noches',
     modality: 'A confirmar',
     accompanied: false,
