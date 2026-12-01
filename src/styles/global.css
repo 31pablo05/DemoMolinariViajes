@@ -272,9 +272,21 @@
     z-index: 2;
   }
 
+  /*
+   * Relleno desenfocado de los costados: se funde hacia el violeta del sitio,
+   * así las franjas se ven como un marco y no como una imagen borrosa.
+   */
   .hero-promo-fill {
-    filter: blur(28px) brightness(0.72);
+    filter: blur(28px) brightness(0.6) saturate(1.1);
     scale: 1.12;
+    /* En celulares las franjas quedan arriba y abajo (videos); en pantallas anchas, a los costados. */
+    mask-image: linear-gradient(to bottom, transparent, #000 32%, #000 68%, transparent);
+  }
+
+  @media (min-width: 48rem) {
+    .hero-promo-fill {
+      mask-image: linear-gradient(to right, transparent, #000 32%, #000 68%, transparent);
+    }
   }
 
 
