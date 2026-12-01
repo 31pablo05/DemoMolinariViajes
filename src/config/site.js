@@ -15,8 +15,10 @@ export const site = {
       url: 'https://www.facebook.com/',
     },
   },
-  // Pendiente de confirmar con el cliente.
-  whatsappNumber: '',
+  // WhatsApp oficial: formato internacional sin "+" ni espacios (lo usan los links wa.me).
+  whatsappNumber: '5492804699914',
+  // Cómo se muestra el número en pantalla.
+  whatsappDisplay: '280 469-9914',
   // Pendiente de confirmar con el cliente.
   phones: [],
   // Datos tomados de los perfiles públicos el 06/11/2026; actualizar antes de publicar.

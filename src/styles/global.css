@@ -189,6 +189,17 @@
   }
 }
 
+/* Celulares con movimiento reducido: en vez de apilar todas las salidas, se muestra solo la primera. */
+@media (prefers-reduced-motion: reduce) and (max-width: 47.999rem) {
+  .announcement-copy > li:not(:first-child) {
+    display: none;
+  }
+
+  .announcement-copy > li > span[aria-hidden='true'] {
+    display: none;
+  }
+}
+
 /* Fuera de @layer para ganar a las utilidades (w-max, flex) y dejar el foco a la vista. */
 .announcement-bar:focus-within .announcement-track {
   animation: none;
@@ -226,21 +237,21 @@
 @layer components {
   /*
    * HERO
-   * El escenario copia la proporción de las placas (9:16 en celulares, 16:9 en desktop)
+   * El escenario copia la proporción de las placas (9:16 en celulares, 16:9 desde 768 px)
    * y nunca supera el alto visible debajo del header. Si la pantalla no coincide justo
    * con esa proporción, la placa se ve completa (contain) sobre un relleno desenfocado.
    */
   .hero-stage {
     aspect-ratio: 9 / 16;
-    /* 7.375rem = header + barra de anuncios; 4rem = barra de controles de mobile. */
-    max-height: calc(100svh - 7.375rem - 4rem);
+    /* 7.375rem = header + barra de anuncios. */
+    max-height: calc(100svh - 7.375rem);
   }
 
-  @media (min-width: 64rem) {
+  @media (min-width: 48rem) {
     .hero-stage {
       aspect-ratio: 16 / 9;
       max-height: calc(100svh - 7.375rem);
-      min-height: 560px;
+      min-height: min(560px, calc(100svh - 7.375rem));
     }
   }
 
@@ -266,23 +277,6 @@
     scale: 1.12;
   }
 
-  /* Barra de progreso de la placa actual: su fin dispara el avance automático. */
-  [data-hero][data-ready] .hero-progress-fill.is-running {
-    animation: hero-progress var(--hero-slide-duration, 7s) linear both;
-  }
-
-  [data-hero][data-paused] .hero-progress-fill {
-    animation-play-state: paused !important;
-  }
-
-  @keyframes hero-progress {
-    from {
-      scale: 0 1;
-    }
-    to {
-      scale: 1 1;
-    }
-  }
 
   @keyframes announcement-marquee {
     from {

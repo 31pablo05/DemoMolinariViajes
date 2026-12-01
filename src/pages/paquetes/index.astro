@@ -8,10 +8,13 @@ import { getAllPackages } from '../../data/packages.js';
 import { getGeneralWhatsAppLink } from '../../lib/whatsapp.js';
 import MainLayout from '../../layouts/MainLayout.astro';
 
+// Orden del catálogo: salidas reales, después las que están en preparación,
+// después los paquetes de ejemplo y al final la tarjeta "Destino a confirmar".
 function rank(pkg) {
-  if (pkg.status === 'proximamente') return 2;
-  if (pkg.featured) return 0;
-  return 1;
+  if (pkg.slug === 'proximamente') return 3;
+  if (pkg.isDemo) return 2;
+  if (pkg.status === 'proximamente') return 1;
+  return 0;
 }
 
 const packages = getAllPackages()

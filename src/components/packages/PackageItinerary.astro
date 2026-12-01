@@ -2,7 +2,7 @@
 import { ChevronDown } from '@lucide/astro';
 import Button from '../ui/Button.astro';
 
-const { itinerary = [] } = Astro.props;
+const { itinerary = [], heading = 'Itinerario', unit = 'Día' } = Astro.props;
 ---
 
 {
@@ -13,7 +13,7 @@ const { itinerary = [] } = Astro.props;
           id="itinerario-titulo"
           class="font-display text-3xl leading-tight font-bold text-violet-dark md:text-4xl"
         >
-          Itinerario
+          {heading}
         </h2>
         <Button
           type="button"
@@ -43,7 +43,7 @@ const { itinerary = [] } = Astro.props;
             <details class="group rounded-card border border-lilac-soft bg-white" open={index === 0}>
               <summary class="flex min-h-14 cursor-pointer list-none items-center gap-4 px-4 py-3 [&::-webkit-details-marker]:hidden">
                 <span class="min-w-0 flex-1 font-display text-xl leading-tight font-bold text-violet-dark">
-                  <span class="sr-only">Día {item.day}. </span>
+                  <span class="sr-only">{unit} {item.day}. </span>
                   {item.title}
                 </span>
                 <ChevronDown

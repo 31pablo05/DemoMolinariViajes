@@ -123,7 +123,11 @@ const touristTrip = {
           }
 
           <PackageDepartures departures={pkg.departures} />
-          <PackageItinerary itinerary={pkg.itinerary} />
+          <PackageItinerary
+            itinerary={pkg.itinerary}
+            heading={pkg.itineraryHeading}
+            unit={pkg.itineraryUnit}
+          />
           <PackageServices included={pkg.included} excluded={pkg.excluded} />
           <PackageGallery gallery={pkg.gallery} />
 

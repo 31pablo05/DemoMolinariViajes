@@ -1,12 +1,12 @@
 ---
 import { getImage } from 'astro:assets';
-import { ChevronLeft, ChevronRight, HeartHandshake, MapPin, Pause, Play, Users } from '@lucide/astro';
+import { HeartHandshake, MapPin, Users } from '@lucide/astro';
 import Button from '../ui/Button.astro';
 import Container from '../ui/Container.astro';
 import Eyebrow from '../ui/Eyebrow.astro';
 import { getGeneralWhatsAppLink } from '../../lib/whatsapp.js';
 
-// Placas: src/assets/images/hero/promos/desktop/<nombre>-desktop.webp (16:9)
+// Placas: src/assets/images/hero/promos/desktop/<nombre>-desktop.webp (16:9, desde 768 px)
 // y src/assets/images/hero/promos/mobile/<nombre>-mobile.webp (9:16), emparejadas por nombre.
 const desktopFiles = import.meta.glob('../../assets/images/hero/promos/desktop/*.{webp,jpg,jpeg,png}', {
   eager: true,
@@ -83,7 +83,7 @@ function optimized(src, widths) {
 const slides = await Promise.all(
   promos.map(async (promo) => {
     const [wide, tall] = await Promise.all([
-      optimized(promoImage(desktopFiles, promo.name, 'desktop'), [1280, 1600, 1920]),
+      optimized(promoImage(desktopFiles, promo.name, 'desktop'), [960, 1280, 1600, 1920]),
       optimized(promoImage(mobileFiles, promo.name, 'mobile'), [480, 720, 941]),
     ]);
     return { ...promo, wide, tall };
@@ -98,8 +98,6 @@ const trust = [
   { icon: HeartHandshake, label: 'Atención personalizada' },
 ];
 
-const controlButton =
-  'inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-white/15 text-white backdrop-blur-md motion-safe:transition motion-safe:duration-200 hover:bg-white/30 focus-visible:outline-white';
 ---
 
 <section
@@ -127,7 +125,7 @@ const controlButton =
           >
             <!-- Relleno: solo se ve si la pantalla no tiene exactamente la proporción de la placa. -->
             <picture class="absolute inset-0 block" aria-hidden="true">
-              <source media="(min-width: 1024px)" srcset={slide.wide.srcSet.attribute} sizes="100vw" />
+              <source media="(min-width: 768px)" srcset={slide.wide.srcSet.attribute} sizes="100vw" />
               <img
                 src={slide.tall.src}
                 srcset={slide.tall.srcSet.attribute}
@@ -142,7 +140,7 @@ const controlButton =
             </picture>
             <picture class="absolute inset-0 block">
               <source
-                media="(min-width: 1024px)"
+                media="(min-width: 768px)"
                 srcset={slide.wide.srcSet.attribute}
                 sizes="100vw"
                 fetchpriority={i === 0 ? 'high' : 'low'}
@@ -166,31 +164,6 @@ const controlButton =
         </div>
       ))
     }
-  </div>
-
-  <!-- Controles: abajo de la placa en celulares (no tapan su contenido) y en la esquina en desktop. -->
-  <div
-    class="flex justify-center px-4 py-2.5 lg:absolute lg:right-6 lg:bottom-6 lg:z-20 lg:p-0 xl:right-8"
-    data-hero-controls
-  >
-    <div class="invisible flex items-center gap-2 rounded-full bg-black/25 p-1.5 backdrop-blur-md" data-hero-controls-inner>
-      <button type="button" class={controlButton} data-hero-prev aria-label="Placa anterior">
-        <ChevronLeft size={22} aria-hidden="true" />
-      </button>
-      <div class="flex w-16 flex-col items-center gap-1 text-white" aria-hidden="true">
-        <span class="font-body text-sm leading-none font-semibold tabular-nums" data-hero-counter>1 / {total}</span>
-        <span class="h-[3px] w-full overflow-hidden rounded-pill bg-white/30">
-          <span class="hero-progress-fill block h-full w-full origin-left scale-x-0 rounded-pill bg-white" data-hero-progress></span>
-        </span>
-      </div>
-      <button type="button" class={controlButton} data-hero-next aria-label="Placa siguiente">
-        <ChevronRight size={22} aria-hidden="true" />
-      </button>
-      <button type="button" class={controlButton} data-hero-toggle aria-label="Pausar presentación">
-        <span data-hero-icon-pause class="inline-flex"><Pause size={20} aria-hidden="true" /></span>
-        <span data-hero-icon-play class="inline-flex" hidden><Play size={20} aria-hidden="true" /></span>
-      </button>
-    </div>
   </div>
 
   <p class="sr-only" aria-live="polite" data-hero-live></p>
@@ -247,7 +220,8 @@ const controlButton =
 </section>
 
 <script>
-  const SLIDE_DURATION_MS = 7000;
+  // Cada placa se ve 5 segundos y cambia con un fundido de 1 segundo.
+  const SLIDE_DURATION_MS = 5000;
   const FADE_DURATION_MS = 1000;
   const SWIPE_MIN_PX = 50;
 
@@ -255,45 +229,53 @@ const controlButton =
 
   if (hero instanceof HTMLElement) {
     const slides = [...hero.querySelectorAll<HTMLElement>('[data-slide]')];
-    const controls = hero.querySelector<HTMLElement>('[data-hero-controls-inner]');
-    const prevButton = hero.querySelector<HTMLButtonElement>('[data-hero-prev]');
-    const nextButton = hero.querySelector<HTMLButtonElement>('[data-hero-next]');
-    const toggleButton = hero.querySelector<HTMLButtonElement>('[data-hero-toggle]');
-    const iconPause = hero.querySelector<HTMLElement>('[data-hero-icon-pause]');
-    const iconPlay = hero.querySelector<HTMLElement>('[data-hero-icon-play]');
-    const counter = hero.querySelector<HTMLElement>('[data-hero-counter]');
-    const progress = hero.querySelector<HTMLElement>('[data-hero-progress]');
     const live = hero.querySelector<HTMLElement>('[data-hero-live]');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const leaveTimers = new Map<HTMLElement, number>();
 
     let index = 0;
-    let userPaused = false;
     let hovering = false;
     let focusInside = false;
     let holding = false;
     let pending: number | null = null;
 
-    hero.style.setProperty('--hero-slide-duration', `${SLIDE_DURATION_MS}ms`);
+    // Temporizador que se puede pausar y retomar sin perder el tiempo que faltaba.
+    let timer: number | undefined;
+    let startedAt = 0;
+    let remaining = SLIDE_DURATION_MS;
+
     hero.style.setProperty('--hero-fade-duration', `${FADE_DURATION_MS}ms`);
 
+    function isPaused() {
+      return reducedMotion.matches || hovering || focusInside || holding || document.hidden;
+    }
+
+    function stopTimer() {
+      if (timer === undefined) return;
+      window.clearTimeout(timer);
+      timer = undefined;
+      remaining = Math.max(0, remaining - (performance.now() - startedAt));
+    }
+
+    function startTimer() {
+      if (timer !== undefined || isPaused() || slides.length < 2) return;
+      startedAt = performance.now();
+      timer = window.setTimeout(() => {
+        timer = undefined;
+        show(index + 1);
+      }, remaining);
+    }
+
+    function resetTimer() {
+      if (timer !== undefined) window.clearTimeout(timer);
+      timer = undefined;
+      remaining = SLIDE_DURATION_MS;
+      startTimer();
+    }
+
     function updatePaused() {
-      const paused = userPaused || hovering || focusInside || holding || document.hidden;
-      hero.toggleAttribute('data-paused', paused);
-    }
-
-    function updateToggle() {
-      if (!toggleButton) return;
-      toggleButton.setAttribute('aria-label', userPaused ? 'Reanudar presentación' : 'Pausar presentación');
-      iconPause?.toggleAttribute('hidden', userPaused);
-      iconPlay?.toggleAttribute('hidden', !userPaused);
-    }
-
-    function restartProgress() {
-      if (!progress) return;
-      progress.classList.remove('is-running');
-      void progress.offsetWidth;
-      progress.classList.add('is-running');
+      if (isPaused()) stopTimer();
+      else startTimer();
     }
 
     function show(next: number, announce = false) {
@@ -338,30 +320,19 @@ const controlButton =
       target.inert = false;
 
       index = next;
-      if (counter) counter.textContent = `${index + 1} / ${slides.length}`;
-      restartProgress();
+      resetTimer();
+
+      // Precarga la placa siguiente para que el cambio sea siempre inmediato.
+      const upcoming = slides[(index + 1) % slides.length].querySelector<HTMLImageElement>('[data-promo-img]');
+      if (upcoming) upcoming.loading = 'eager';
 
       if (announce && live) {
-        const alt = target.querySelector<HTMLImageElement>('[data-promo-img]')?.alt ?? '';
+        const alt = targetImg?.alt ?? '';
         live.textContent = `Placa ${index + 1} de ${slides.length}: ${alt}`;
       }
     }
 
-    // Avance automático: cuando la barra de progreso termina de llenarse.
-    progress?.addEventListener('animationend', (event) => {
-      if (event.animationName !== 'hero-progress') return;
-      show(index + 1);
-    });
-
-    prevButton?.addEventListener('click', () => show(index - 1, true));
-    nextButton?.addEventListener('click', () => show(index + 1, true));
-
-    toggleButton?.addEventListener('click', () => {
-      userPaused = !userPaused;
-      updateToggle();
-      updatePaused();
-    });
-
+    // Teclado: con el foco en una placa, las flechas cambian de placa.
     hero.addEventListener('keydown', (event) => {
       if (event.key === 'ArrowLeft') {
         event.preventDefault();
@@ -372,6 +343,7 @@ const controlButton =
       }
     });
 
+    // Pausa mientras el mouse está encima o hay foco adentro.
     hero.addEventListener('mouseenter', () => {
       hovering = true;
       updatePaused();
@@ -432,16 +404,8 @@ const controlButton =
     );
 
     document.addEventListener('visibilitychange', updatePaused);
+    reducedMotion.addEventListener('change', updatePaused);
 
-    controls?.classList.remove('invisible');
-    // Con movimiento reducido no hay avance automático: quedan solo las flechas.
-    if (reducedMotion.matches) {
-      toggleButton?.setAttribute('hidden', '');
-      progress?.parentElement?.setAttribute('hidden', '');
-    }
-    updateToggle();
-    updatePaused();
-    hero.toggleAttribute('data-ready', true);
-    restartProgress();
+    startTimer();
   }
 </script>
