@@ -23,6 +23,8 @@ import francia02 from '../assets/images/destinations/francia-bretana/02.jpg';
 import francia03 from '../assets/images/destinations/francia-bretana/03.jpg';
 import londresCover from '../assets/images/hero/hero-londres.jpg';
 import flyerCartagena from '../assets/images/flyers/flyer-cartagena.jpeg';
+import cartagenaCover from '../assets/images/destinations/cartagena.jpg';
+import liverpoolCover from '../assets/images/mimosa/liverpool-albert-dock.jpg';
 import flyerJapon from '../assets/images/flyers/flyer-japon.jpeg';
 import flyerEuropa from '../assets/images/flyers/flyer-europa.jpeg';
 
@@ -200,9 +202,9 @@ const packages = [
       'Siete noches all inclusive en el Hotel Cartagena Plaza: una escapada al Caribe con el respaldo y la atención de Molinari Viajes.',
     description:
       'Cartagena de Indias, con siete noches all inclusive en el Hotel Cartagena Plaza. Una escapada al Caribe con el respaldo y la atención de Molinari Viajes.',
-    // Portada provisoria: no hay foto de Cartagena. Es la aurora de la galería de Francia y Bretaña.
-    image: francia03,
-    imageAlt: 'Aurora boreal verde sobre montañas nevadas y un lago. Foto provisoria, a reemplazar por una de Cartagena.',
+    // Portada provisoria: recorte del flyer oficial. Reemplazar por una foto de Cartagena cuando la haya.
+    image: cartagenaCover,
+    imageAlt: 'La muralla de Cartagena de Indias y la Torre del Reloj frente al mar Caribe, entre palmeras.',
     flyer: flyerCartagena,
     flyerAlt:
       'Flyer del viaje a Cartagena, 7 noches all inclusive, salidas enero y febrero 2027.',
@@ -237,8 +239,8 @@ const packages = [
     description:
       'Este no es un recorrido de castillos: es un viaje de regreso. Al puerto de Liverpool de donde zarpó la Mimosa en 1865, a los pueblos de donde salieron los primeros colonos, a Bala, donde Michael D. Jones soñó una Gales al otro lado del océano, a Caernarfon, ciudad natal de Lewis Jones, y a las tierras que le dieron nombre a Puerto Madryn. Escocia e Inglaterra enmarcan el viaje; Gales, de norte a sur, es el corazón.',
     // Foto provisoria: reemplazar por una de Gales (por ejemplo, el castillo de Caernarfon).
-    image: londresCover,
-    imageAlt: 'El Big Ben y el Parlamento de Londres junto al Támesis.',
+    image: liverpoolCover,
+    imageAlt: 'Los muelles de Liverpool sobre el río Mersey, de donde zarpó la Mimosa en 1865.',
     gallery: [],
     destinations: [
       'Edimburgo',
@@ -661,8 +663,13 @@ const packages = [
 // La home muestra los tres paquetes con flyer. El flag `featured` no cambia: el catálogo lo usa para ordenar.
 const featuredSlugs = ['cartagena', 'japon-nueva-york', 'europa-central'];
 
+// Viajes propios de Molinari, en el orden del catálogo. Los demás paquetes del archivo
+// (ejemplos y tercerizados) no se publican hasta que la agencia los confirme.
+const ownSlugs = ['japon-nueva-york', 'europa-central', 'cartagena', 'tras-la-huella-de-la-mimosa'];
+const published = ownSlugs.map((slug) => packages.find((item) => item.slug === slug)).filter(Boolean);
+
 export function getAllPackages() {
-  return packages;
+  return published;
 }
 
 export function getFeaturedPackages() {
@@ -673,9 +680,9 @@ export function getFeaturedPackages() {
 }
 
 export function getPackageBySlug(slug) {
-  return packages.find((item) => item.slug === slug) ?? null;
+  return published.find((item) => item.slug === slug) ?? null;
 }
 
 export function getRelatedPackages(slug) {
-  return packages.filter((item) => item.slug !== slug);
+  return published.filter((item) => item.slug !== slug);
 }
