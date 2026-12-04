@@ -5,7 +5,8 @@ import Footer from '../components/layout/Footer.astro';
 import Header from '../components/layout/Header.astro';
 import { site } from '../config/site.js';
 
-const { title, description = site.description, image, jsonLd } = Astro.props;
+// announcementTop={false}: la página ubica la barra de anuncios donde quiera (la home la pone debajo del hero).
+const { title, description = site.description, image, jsonLd, announcementTop = true } = Astro.props;
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const pageTitle = path === '/' ? title : `${title} | ${site.name}`;
 const canonical = new URL(Astro.url.pathname, site.url).href;
@@ -87,7 +88,7 @@ function jsonLdScript(data) {
   </head>
   <body>
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
-    <AnnouncementBar />
+    {announcementTop && <AnnouncementBar />}
     <Header />
     <main id="contenido">
       <slot />
