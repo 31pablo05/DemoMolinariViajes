@@ -25,20 +25,14 @@ function promoImage(files, name, suffix) {
   return match[1];
 }
 
-import logoCielo from '../../assets/images/hero/hero-logo-cielo.png';
-import logoCieloMobile from '../../assets/images/hero/hero-logo-cielo-mobile.png';
 import logoTokio from '../../assets/images/hero/hero-logo-tokio.png';
 import logoTokioMobile from '../../assets/images/hero/hero-logo-tokio-mobile.png';
-import posterEuropa from '../../assets/images/hero/videos/europa-poster.jpg';
-import posterJapon from '../../assets/images/hero/videos/japon-poster.jpg';
-import posterNuevaYork from '../../assets/images/hero/videos/nueva-york-poster.jpg';
 
 const japon = {
   href: '/paquetes/japon-nueva-york',
   label: 'Ver el viaje a Japón y Nueva York, marzo 2027',
 };
 const europa = { href: '/paquetes/europa-central', label: 'Ver el viaje a Europa, septiembre 2027' };
-const agencia = { href: '/paquetes', label: 'Ver todos los viajes de Molinari Viajes' };
 
 // Placa de la carpeta promos (desktop + mobile emparejadas por nombre).
 const placa = (name) => ({
@@ -54,21 +48,9 @@ const video = (file, poster) => ({ type: 'video', video: `/videos/hero/${file}.m
 // desktopOnly: true → esa placa no aparece en celulares (menos de 768 px).
 const promos = [
   {
-    type: 'image',
-    wideSrc: logoCielo,
-    tallSrc: logoCieloMobile,
-    ...agencia,
-    alt: 'Molinari Viajes, agencia de turismo.',
-  },
-  {
     ...placa('japon-nueva-york-2027'),
     ...japon,
     alt: 'Japón más Nueva York: salida grupal acompañada en marzo de 2027. Dos mundos, un viaje extraordinario.',
-  },
-  {
-    ...video('japon', posterJapon),
-    ...japon,
-    alt: 'Video: la cultura y las tradiciones de Japón.',
   },
   {
     ...placa('japon-dos-destinos'),
@@ -89,11 +71,6 @@ const promos = [
     alt: 'Molinari Viajes, agencia de turismo, sobre una calle iluminada de Tokio.',
   },
   {
-    ...video('nueva-york', posterNuevaYork),
-    ...japon,
-    alt: 'Video: la energía inconfundible de Nueva York, vista aérea del Central Park.',
-  },
-  {
     ...placa('japon-darumas'),
     ...japon,
     alt: 'El recorrido está pensado, vos dedicate a disfrutarlo. Muñecos Daruma de Japón.',
@@ -102,11 +79,6 @@ const promos = [
     ...placa('japon-asistencia'),
     ...japon,
     alt: 'Japón y Nueva York: asistencia al viajero Coris, hoteles cuatro estrellas y acompañamiento personal de Héctor y Mónica.',
-  },
-  {
-    ...video('europa', posterEuropa),
-    ...europa,
-    alt: 'Video: Europa te espera. Nosotros nos ocupamos de organizar el camino. Conocé nuestro programa Europa 2027.',
   },
   {
     ...placa('europa-2027'),

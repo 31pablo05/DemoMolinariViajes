@@ -2,6 +2,8 @@
 import { site } from '../../config/site.js';
 import { getGeneralWhatsAppLink } from '../../lib/whatsapp.js';
 
+// tone="violet": versión debajo del hero, en violeta medio para separarse de la franja oscura.
+const { tone = 'dark' } = Astro.props;
 const whatsappHref = getGeneralWhatsAppLink();
 const copies = ['original', 'duplicate'];
 
@@ -26,7 +28,7 @@ const linkClass =
   'whitespace-nowrap rounded-sm text-sm leading-none text-lilac-soft no-underline hover:underline hover:underline-offset-4';
 ---
 
-<div class="announcement-bar overflow-hidden bg-violet-dark px-4 py-2.5" role="region" aria-label="Salidas confirmadas">
+<div class:list={['announcement-bar overflow-hidden px-4', tone === 'violet' ? 'bg-violet py-3.5' : 'bg-violet-dark py-2.5']} role="region" aria-label="Salidas confirmadas">
   <div class="announcement-track flex w-max items-center">
     {
       copies.map((copy) => (

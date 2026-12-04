@@ -243,15 +243,15 @@
    */
   .hero-stage {
     aspect-ratio: 9 / 16;
-    /* 7.375rem = header + barra de anuncios. */
-    max-height: calc(100svh - 7.375rem);
+    /* 5.25rem = alto del header (la barra de anuncios va debajo del hero). */
+    max-height: calc(100svh - 5.25rem);
   }
 
   @media (min-width: 48rem) {
     .hero-stage {
       aspect-ratio: 16 / 9;
-      max-height: calc(100svh - 7.375rem);
-      min-height: min(560px, calc(100svh - 7.375rem));
+      max-height: calc(100svh - 5.25rem);
+      min-height: min(560px, calc(100svh - 5.25rem));
     }
   }
 

@@ -1,5 +1,6 @@
 ---
 import About from '../components/home/About.astro';
+import AnnouncementBar from '../components/layout/AnnouncementBar.astro';
 import Benefits from '../components/home/Benefits.astro';
 import Experiences from '../components/home/Experiences.astro';
 import FinalCTA from '../components/home/FinalCTA.astro';
@@ -10,8 +11,9 @@ import Testimonials from '../components/home/Testimonials.astro';
 import MainLayout from '../layouts/MainLayout.astro';
 ---
 
-<MainLayout title="Molinari Viajes · Agencia de viajes en Trelew | Salidas grupales">
+<MainLayout title="Molinari Viajes · Agencia de viajes en Trelew | Salidas grupales" announcementTop={false}>
   <Hero />
+  <AnnouncementBar tone="violet" />
   <About variant="panoramica" />
   <FeaturedPackages />
   <MimosaFeature />
