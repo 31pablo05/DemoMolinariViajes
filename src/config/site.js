@@ -11,15 +11,16 @@ export const site = {
   },
   social: {
     facebook: {
-      // TODO: reemplazar por la URL real de la página de Facebook de Molinari Viajes.
-      url: 'https://www.facebook.com/',
+      url: 'https://www.facebook.com/molinariviajess',
     },
   },
   // WhatsApp oficial: formato internacional sin "+" ni espacios (lo usan los links wa.me).
   whatsappNumber: '5492804699914',
   // Cómo se muestra el número en pantalla.
   whatsappDisplay: '280 469-9914',
-  // Pendiente de confirmar con el cliente.
+  // Mail de contacto publicado (el de Héctor).
+  email: 'hector@molinariviajes.com',
+  // Teléfonos extra para llamar. Por ahora solo se publica el WhatsApp de Héctor.
   phones: [],
   // Datos tomados de los perfiles públicos el 06/11/2026; actualizar antes de publicar.
   reviews: {
