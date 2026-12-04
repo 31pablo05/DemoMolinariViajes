@@ -14,14 +14,6 @@ const whatsappHref = getGeneralWhatsAppLink();
 const [street, ...cityParts] = site.address.split(',').map((part) => part.trim());
 const city = cityParts.join(', ');
 
-const navLinks = [
-  { label: 'Inicio', href: '/' },
-  { label: 'Paquetes', href: '/paquetes' },
-  { label: 'Nosotros', href: '/#nosotros' },
-  { label: 'Destinos', href: '/#experiencias' },
-  { label: 'Contacto', href: '/contacto' },
-];
-
 // Próximas salidas: las mismas de la barra de anuncios (sin el ítem de WhatsApp).
 const departures = site.announcements
   .filter((item) => item.href && item.name)
@@ -49,7 +41,7 @@ const newTab = '(se abre en una ventana nueva)';
   </div>
 
   <Container class="relative py-14 lg:py-16">
-    <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.8fr)_minmax(0,1.1fr)_minmax(0,1.2fr)] lg:gap-12">
+    <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1.1fr)_minmax(0,1.2fr)] lg:gap-12">
       <!-- Marca -->
       <div>
         <a
@@ -98,16 +90,6 @@ const newTab = '(se abre en una ventana nueva)';
           </li>
         </ul>
       </div>
-
-      <!-- Navegación -->
-      <nav aria-labelledby="footer-nav-titulo">
-        <h2 id="footer-nav-titulo" class={heading}>El sitio</h2>
-        <ul class="mt-2 flex flex-wrap gap-x-6 sm:mt-3 sm:block">
-          {navLinks.map((link) => (
-            <li><a href={link.href} class={listLink}>{link.label}</a></li>
-          ))}
-        </ul>
-      </nav>
 
       <!-- Contacto -->
       <div>
